@@ -22,6 +22,7 @@ import adminNotificationRouter from "./admin-notification.route.js";
 import administrativeAddressRouter from "./administrative-address.route.js";
 import contactRouter from "./contact.route.js";
 import adminAuditLogRouter from "./admin-audit-log.route.js";
+import { adminHomepageRouter, publicHomepageRouter } from "./homepage-section.route.js";
 
 const router = Router();
 router.get("/health", (req, res) => res.json({ success: true, code: "HEALTHY", message: "OK", data: { status: "up" } }));
@@ -29,6 +30,8 @@ router.use("/auth", authRouter);
 router.use("/users", userRouter);
 router.use("/banners", publicBannerRouter);
 router.use("/admin/banners", adminBannerRouter);
+router.use("/homepage", publicHomepageRouter);
+router.use("/admin/homepage", adminHomepageRouter);
 router.use("/products", productRouter);
 router.use("/admin/products", adminProductRouter);
 
