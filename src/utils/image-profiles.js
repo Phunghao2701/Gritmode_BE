@@ -1,7 +1,8 @@
 export const IMAGE_PROFILES = Object.freeze({
-  product: Object.freeze({ key: "product", width: 3, height: 4, folder: "products", outputWidth: 1200, outputHeight: 1600 }),
+  product: Object.freeze({ key: "product", width: 4, height: 5, folder: "products", outputWidth: 1200, outputHeight: 1500 }),
   collection: Object.freeze({ key: "collection", width: 4, height: 3, folder: "collections", outputWidth: 1600, outputHeight: 1200 }),
   banner: Object.freeze({ key: "banner", width: 16, height: 9, folder: "banners", outputWidth: 1920, outputHeight: 1080 }),
+  lookbook: Object.freeze({ key: "lookbook", width: 2, height: 3, folder: "lookbook", outputWidth: 1200, outputHeight: 1800 }),
 });
 
 export const getImageProfile = (name) => {

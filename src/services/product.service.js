@@ -327,7 +327,11 @@ export const createProductService = ({
         if (imageInput.media_asset_id && (!asset || asset.status === "deleted" || asset.asset_type !== "product")) {
           throw conflict("INVALID_MEDIA_ASSET", "Media asset không hợp lệ cho sản phẩm");
         }
-        const imageData = asset ? {
+        const sourceAsset = imageInput.source_media_asset_id ? await mediaAssets.findById(imageInput.source_media_asset_id, client) : null;
+        if (imageInput.source_media_asset_id && (!sourceAsset || sourceAsset.status === "deleted" || sourceAsset.asset_type !== "product")) {
+          throw conflict("INVALID_SOURCE_MEDIA_ASSET", "Ảnh gốc không hợp lệ cho sản phẩm");
+        }
+        let imageData = asset ? {
           ...imageInput,
           url_product_image: asset.url,
           cloudinary_public_id: asset.cloudinary_public_id,
@@ -338,6 +342,7 @@ export const createProductService = ({
           image_height: asset.image_height,
           image_format: asset.image_format,
         } : imageInput;
+        if (sourceAsset) imageData = { ...imageData, cloudinary_source_public_id: sourceAsset.cloudinary_source_public_id, cloudinary_source_url: sourceAsset.cloudinary_source_url };
         const createdImage = await images.create(
           product.product_id,
           { ...imageData, product_option_value_id: optionValueId },
@@ -346,6 +351,10 @@ export const createProductService = ({
         if (asset) {
           const attached = await mediaAssets.attach(asset.media_asset_id, "product_image", createdImage.product_image_id, client);
           if (!attached) throw conflict("MEDIA_ASSET_ATTACH_FAILED", "Không thể gắn media asset vào ảnh sản phẩm");
+        }
+        if (sourceAsset && sourceAsset.media_asset_id !== asset?.media_asset_id) {
+          const attached = await mediaAssets.attach(sourceAsset.media_asset_id, "product_image", createdImage.product_image_id, client);
+          if (!attached) throw conflict("SOURCE_MEDIA_ASSET_ATTACH_FAILED", "Không thể lưu ảnh gốc của sản phẩm");
         }
         createdImages.push(createdImage);
       }
@@ -625,6 +634,10 @@ export const createProductService = ({
           if (imageInput.media_asset_id && (!asset || asset.status === "deleted" || asset.asset_type !== "product")) {
             throw conflict("INVALID_MEDIA_ASSET", "Media asset không hợp lệ cho sản phẩm");
           }
+          const sourceAsset = imageInput.source_media_asset_id ? await mediaAssets.findById(imageInput.source_media_asset_id, client) : null;
+          if (imageInput.source_media_asset_id && (!sourceAsset || sourceAsset.status === "deleted" || sourceAsset.asset_type !== "product")) {
+            throw conflict("INVALID_SOURCE_MEDIA_ASSET", "Ảnh gốc không hợp lệ cho sản phẩm");
+          }
           if (asset) {
             if (existingImage.cloudinary_public_id && existingImage.cloudinary_public_id !== asset.cloudinary_public_id) cleanupPublicIds.push(existingImage.cloudinary_public_id);
             imagePatch.url_product_image = asset.url;
@@ -635,6 +648,10 @@ export const createProductService = ({
             imagePatch.image_width = asset.image_width;
             imagePatch.image_height = asset.image_height;
             imagePatch.image_format = asset.image_format;
+          }
+          if (sourceAsset) {
+            imagePatch.cloudinary_source_public_id = sourceAsset.cloudinary_source_public_id;
+            imagePatch.cloudinary_source_url = sourceAsset.cloudinary_source_url;
           }
           const currentOptionValueId = existingImage.product_option_value_id ?? null;
           if (Number(currentOptionValueId || 0) !== Number(optionValueId ?? currentOptionValueId ?? 0)) {
@@ -647,6 +664,10 @@ export const createProductService = ({
               const attached = await mediaAssets.attach(asset.media_asset_id, "product_image", imageId, client);
               if (!attached) throw conflict("MEDIA_ASSET_ATTACH_FAILED", "Không thể gắn media asset vào ảnh sản phẩm");
             }
+            if (sourceAsset && sourceAsset.media_asset_id !== asset?.media_asset_id) {
+              const attached = await mediaAssets.attach(sourceAsset.media_asset_id, "product_image", imageId, client);
+              if (!attached) throw conflict("SOURCE_MEDIA_ASSET_ATTACH_FAILED", "Không thể lưu ảnh gốc của sản phẩm");
+            }
             imagesChanged = true;
           }
         } else {
@@ -654,7 +675,11 @@ export const createProductService = ({
           if (imageInput.media_asset_id && (!asset || asset.status === "deleted" || asset.asset_type !== "product")) {
             throw conflict("INVALID_MEDIA_ASSET", "Media asset không hợp lệ cho sản phẩm");
           }
-          const imageData = asset ? {
+          const sourceAsset = imageInput.source_media_asset_id ? await mediaAssets.findById(imageInput.source_media_asset_id, client) : null;
+          if (imageInput.source_media_asset_id && (!sourceAsset || sourceAsset.status === "deleted" || sourceAsset.asset_type !== "product")) {
+            throw conflict("INVALID_SOURCE_MEDIA_ASSET", "Ảnh gốc không hợp lệ cho sản phẩm");
+          }
+          let imageData = asset ? {
             ...imageInput,
             url_product_image: asset.url,
             cloudinary_public_id: asset.cloudinary_public_id,
@@ -665,10 +690,15 @@ export const createProductService = ({
             image_height: asset.image_height,
             image_format: asset.image_format,
           } : imageInput;
+          if (sourceAsset) imageData = { ...imageData, cloudinary_source_public_id: sourceAsset.cloudinary_source_public_id, cloudinary_source_url: sourceAsset.cloudinary_source_url };
           const createdImage = await images.create(productId, { ...imageData, product_option_value_id: optionValueId, position_product_image: position }, client);
           if (asset) {
             const attached = await mediaAssets.attach(asset.media_asset_id, "product_image", createdImage.product_image_id, client);
             if (!attached) throw conflict("MEDIA_ASSET_ATTACH_FAILED", "Không thể gắn media asset vào ảnh sản phẩm");
+          }
+          if (sourceAsset && sourceAsset.media_asset_id !== asset?.media_asset_id) {
+            const attached = await mediaAssets.attach(sourceAsset.media_asset_id, "product_image", createdImage.product_image_id, client);
+            if (!attached) throw conflict("SOURCE_MEDIA_ASSET_ATTACH_FAILED", "Không thể lưu ảnh gốc của sản phẩm");
           }
           imagesChanged = true;
         }

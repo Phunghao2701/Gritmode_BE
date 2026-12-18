@@ -9,6 +9,7 @@ import { cloudinaryAssetService } from "../services/cloudinary-asset.service.js"
 import { mediaAssetService } from "../services/media-asset.service.js";
 import { mediaAssetRepository } from "../repositories/media-asset.repository.js";
 import { badRequest } from "../errors/app-error.js";
+import { uploadBuffer } from "../config/cloudinary.js";
 
 const MAX_IMAGE_DIMENSION = 2000;
 const WEBP_QUALITY = 85;
@@ -54,6 +55,30 @@ router.post("/product-images", upload.array("images", 20), async (req, res) => {
     throw error;
   }
   return ok(res, images, { status: 201, code: "PRODUCT_IMAGES_UPLOADED", message: "Tải ảnh sản phẩm thành công" });
+});
+
+const homepageMediaTypes = new Set(["image/gif", "video/mp4", "video/webm"]);
+const homepageMediaUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 100 * 1024 * 1024, files: 1 },
+  fileFilter: (_req, file, callback) => callback(
+    homepageMediaTypes.has(file.mimetype) ? null : new Error("Chỉ chấp nhận GIF, MP4 hoặc WebM"),
+    homepageMediaTypes.has(file.mimetype),
+  ),
+});
+
+router.post("/homepage-media", homepageMediaUpload.single("media"), async (req, res) => {
+  if (!req.file) throw badRequest("MEDIA_FILE_REQUIRED", "Cần chọn file GIF hoặc video");
+  const result = await uploadBuffer(req.file.buffer, {
+    folder: "gritmode/homepage",
+    resource_type: "auto",
+  });
+  return ok(res, {
+    url: result.secure_url,
+    public_id: result.public_id,
+    resource_type: result.resource_type,
+    format: result.format,
+  }, { status: 201, code: "HOMEPAGE_MEDIA_UPLOADED", message: "Tải media homepage thành công" });
 });
 
 export default router;

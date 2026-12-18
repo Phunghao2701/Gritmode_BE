@@ -7,7 +7,7 @@ export const normalizeImage = async (buffer, profileName) => {
   const output = await sharp(buffer)
     .rotate()
     .resize({ width: profile.outputWidth, height: profile.outputHeight, fit: "cover", position: "centre" })
-    .webp({ quality: 82, effort: 2 })
+    .webp({ quality: 90, effort: 2 })
     .toBuffer({ resolveWithObject: true });
   return { buffer: output.data, width: output.info.width, height: output.info.height, format: output.info.format };
 };
