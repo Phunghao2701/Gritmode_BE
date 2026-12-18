@@ -152,10 +152,16 @@ export const createCollectionService = ({
 
     const created = await transaction(async (client) => {
       let mediaData = data;
+      let sourceAsset = null;
       if (data.media_asset_id) {
         const asset = await mediaAssets.findById(data.media_asset_id, client);
         if (!asset || asset.status === "deleted" || asset.asset_type !== "collection") throw badRequest("INVALID_MEDIA_ASSET", "Media asset không hợp lệ cho bộ sưu tập");
         mediaData = { ...data, image_collection: asset.url, cloudinary_public_id: asset.cloudinary_public_id, cloudinary_source_public_id: asset.cloudinary_source_public_id, cloudinary_source_url: asset.cloudinary_source_url, crop_profile: asset.crop_profile, image_width: asset.image_width, image_height: asset.image_height, image_format: asset.image_format };
+      }
+      if (data.source_media_asset_id) {
+        sourceAsset = await mediaAssets.findById(data.source_media_asset_id, client);
+        if (!sourceAsset || sourceAsset.status === "deleted" || sourceAsset.asset_type !== "collection") throw badRequest("INVALID_SOURCE_MEDIA_ASSET", "Ảnh gốc không hợp lệ cho bộ sưu tập");
+        mediaData = { ...mediaData, cloudinary_source_public_id: sourceAsset.cloudinary_source_public_id, cloudinary_source_url: sourceAsset.cloudinary_source_url };
       }
       const created = await collections.create({
         ...mediaData,
@@ -164,6 +170,10 @@ export const createCollectionService = ({
       if (data.media_asset_id) {
         const attached = await mediaAssets.attach(data.media_asset_id, "collection", created.collection_id, client);
         if (!attached) throw badRequest("MEDIA_ASSET_ATTACH_FAILED", "Không thể gắn media asset vào bộ sưu tập");
+      }
+      if (sourceAsset && sourceAsset.media_asset_id !== data.media_asset_id) {
+        const attached = await mediaAssets.attach(sourceAsset.media_asset_id, "collection", created.collection_id, client);
+        if (!attached) throw badRequest("SOURCE_MEDIA_ASSET_ATTACH_FAILED", "Không thể lưu ảnh gốc của bộ sưu tập");
       }
 
       if (audits?.record) {
@@ -206,10 +216,16 @@ export const createCollectionService = ({
 
     const updated = await transaction(async (client) => {
       let mediaData = data;
+      let sourceAsset = null;
       if (data.media_asset_id) {
         const asset = await mediaAssets.findById(data.media_asset_id, client);
         if (!asset || asset.status === "deleted" || asset.asset_type !== "collection") throw badRequest("INVALID_MEDIA_ASSET", "Media asset không hợp lệ cho bộ sưu tập");
-        mediaData = { ...data, image_collection: asset.url, cloudinary_public_id: asset.cloudinary_public_id, cloudinary_source_public_id: asset.cloudinary_source_public_id, cloudinary_source_url: asset.cloudinary_source_url, crop_profile: asset.crop_profile, image_width: asset.image_width, image_height: asset.image_height, image_format: asset.image_format };
+        mediaData = { ...data, image_collection: asset.url, cloudinary_public_id: asset.cloudinary_public_id, cloudinary_source_public_id: existing.cloudinary_source_public_id || asset.cloudinary_source_public_id, cloudinary_source_url: existing.cloudinary_source_url || asset.cloudinary_source_url, crop_profile: asset.crop_profile, image_width: asset.image_width, image_height: asset.image_height, image_format: asset.image_format };
+      }
+      if (data.source_media_asset_id) {
+        sourceAsset = await mediaAssets.findById(data.source_media_asset_id, client);
+        if (!sourceAsset || sourceAsset.status === "deleted" || sourceAsset.asset_type !== "collection") throw badRequest("INVALID_SOURCE_MEDIA_ASSET", "Ảnh gốc không hợp lệ cho bộ sưu tập");
+        mediaData = { ...mediaData, cloudinary_source_public_id: sourceAsset.cloudinary_source_public_id, cloudinary_source_url: sourceAsset.cloudinary_source_url };
       }
       const payload = {
         ...mediaData,
@@ -219,6 +235,10 @@ export const createCollectionService = ({
       if (data.media_asset_id) {
         const attached = await mediaAssets.attach(data.media_asset_id, "collection", collectionId, client);
         if (!attached) throw badRequest("MEDIA_ASSET_ATTACH_FAILED", "Không thể gắn media asset vào bộ sưu tập");
+      }
+      if (sourceAsset && sourceAsset.media_asset_id !== data.media_asset_id) {
+        const attached = await mediaAssets.attach(sourceAsset.media_asset_id, "collection", collectionId, client);
+        if (!attached) throw badRequest("SOURCE_MEDIA_ASSET_ATTACH_FAILED", "Không thể lưu ảnh gốc của bộ sưu tập");
       }
 
       if (audits?.record) {
