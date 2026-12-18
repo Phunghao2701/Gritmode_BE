@@ -147,17 +147,22 @@ export const createProductImageService = ({
       });
 
       const updated = await transaction(async (client) => {
-        const asset = await mediaAssets.create({ ...descriptor, asset_type: "product" }, client);
+        const cropDescriptor = {
+          ...descriptor,
+          cloudinary_source_public_id: descriptor.cloudinary_source_public_id || existing.cloudinary_source_public_id || null,
+          cloudinary_source_url: descriptor.cloudinary_source_url || existing.cloudinary_source_url || null,
+        };
+        const asset = await mediaAssets.create({ ...cropDescriptor, asset_type: "product" }, client);
         const result = await images.update(imageId, {
           media_asset_id: asset.media_asset_id,
-          url_product_image: descriptor.url,
-          cloudinary_public_id: descriptor.cloudinary_public_id,
-          cloudinary_source_public_id: descriptor.cloudinary_source_public_id,
-          cloudinary_source_url: descriptor.cloudinary_source_url,
-          crop_profile: descriptor.crop_profile,
-          image_width: descriptor.image_width,
-          image_height: descriptor.image_height,
-          image_format: descriptor.image_format,
+          url_product_image: cropDescriptor.url,
+          cloudinary_public_id: cropDescriptor.cloudinary_public_id,
+          cloudinary_source_public_id: cropDescriptor.cloudinary_source_public_id,
+          cloudinary_source_url: cropDescriptor.cloudinary_source_url,
+          crop_profile: cropDescriptor.crop_profile,
+          image_width: cropDescriptor.image_width,
+          image_height: cropDescriptor.image_height,
+          image_format: cropDescriptor.image_format,
         }, client);
         if (!result) throw notFound("IMAGE_NOT_FOUND", "Không tìm thấy hình ảnh sản phẩm");
         const attached = await mediaAssets.attach(asset.media_asset_id, "product_image", imageId, client);
