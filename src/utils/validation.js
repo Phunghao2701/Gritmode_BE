@@ -1085,6 +1085,13 @@ export const validateCreateProductImage = (input = {}) => {
         else mediaAssetId = parsed;
     }
 
+    let sourceMediaAssetId = null;
+    if (input.source_media_asset_id !== undefined && input.source_media_asset_id !== null && input.source_media_asset_id !== '') {
+        const parsed = Number(input.source_media_asset_id);
+        if (!Number.isSafeInteger(parsed) || parsed <= 0) errors.push({ field: 'source_media_asset_id', message: 'source_media_asset_id không hợp lệ' });
+        else sourceMediaAssetId = parsed;
+    }
+
     if (errors.length) return { ok: false, errors };
 
     return {
@@ -1095,6 +1102,7 @@ export const validateCreateProductImage = (input = {}) => {
             alt_product_image: alt,
             position_product_image: position,
             media_asset_id: mediaAssetId,
+            source_media_asset_id: sourceMediaAssetId,
         },
     };
 };
@@ -1113,6 +1121,11 @@ export const validateUpdateProductImage = (input = {}) => {
         const parsed = Number(input.media_asset_id);
         if (!Number.isSafeInteger(parsed) || parsed <= 0) errors.push({ field: 'media_asset_id', message: 'media_asset_id pháº£i lÃ  sá»‘ nguyÃªn dÆ°Æ¡ng' });
         else value.media_asset_id = parsed;
+    }
+    if (input.source_media_asset_id !== undefined) {
+        const parsed = Number(input.source_media_asset_id);
+        if (!Number.isSafeInteger(parsed) || parsed <= 0) errors.push({ field: 'source_media_asset_id', message: 'source_media_asset_id không hợp lệ' });
+        else value.source_media_asset_id = parsed;
     }
     if (input.url_product_image !== undefined) {
         if (!requiredString(input.url_product_image, 1, 1000) || /^javascript:/i.test(input.url_product_image.trim())) {
@@ -1505,6 +1518,13 @@ export const validateCreateCollection = (input = {}) => {
     }
 
     let position = 0;
+    let sourceMediaAssetId = null;
+    if (input.source_media_asset_id !== undefined && input.source_media_asset_id !== null && input.source_media_asset_id !== '') {
+        const id = Number(input.source_media_asset_id);
+        if (!Number.isSafeInteger(id) || id <= 0) errors.push({ field: 'source_media_asset_id', message: 'source_media_asset_id không hợp lệ' });
+        else sourceMediaAssetId = id;
+    }
+
     if (input.position_collection !== undefined && input.position_collection !== null) {
         const numPos = Number(input.position_collection);
         if (!Number.isSafeInteger(numPos) || numPos < 0) {
@@ -1558,6 +1578,7 @@ export const validateCreateCollection = (input = {}) => {
             description_collection: description,
             image_collection: image,
             media_asset_id: mediaAssetId,
+            source_media_asset_id: sourceMediaAssetId,
             position_collection: position,
             is_active: isActive,
             start_at: startAt,
@@ -1628,6 +1649,12 @@ export const validateUpdateCollection = (input = {}) => {
         const id = Number(input.media_asset_id);
         if (!Number.isSafeInteger(id) || id <= 0) errors.push({ field: 'media_asset_id', message: 'media_asset_id pháº£i lÃ  sá»‘ nguyÃªn dÆ°Æ¡ng' });
         else value.media_asset_id = id;
+    }
+
+    if (input.source_media_asset_id !== undefined) {
+        const id = Number(input.source_media_asset_id);
+        if (!Number.isSafeInteger(id) || id <= 0) errors.push({ field: 'source_media_asset_id', message: 'source_media_asset_id không hợp lệ' });
+        else value.source_media_asset_id = id;
     }
 
     if (input.position_collection !== undefined) {
